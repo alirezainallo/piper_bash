@@ -7,6 +7,7 @@ MODEL_PATH="./en_US-joe-medium.onnx"
 #MODEL_PATH="./en_US-amy-medium.onnx"
 
 INPUT_TEXT="text.txt"
+OUTPUT_FOLDER="output"
 
 # ask for output name
 read -p "Enter output file name (without extension): " filename
@@ -60,7 +61,7 @@ piper --model "${MODEL_PATH}" --input_file "${SOURCE_TXT}" --output_file "${file
 
 # --- step 2: convert WAV to MP3 ---
 echo "Converting WAV to MP3..."
-ffmpeg -y -i "${filename}.wav" -codec:a libmp3lame -qscale:a 2 "${filename}.mp3"
+ffmpeg -y -i "${filename}.wav" -codec:a libmp3lame -qscale:a 2 "${OUTPUT_FOLDER}/""${filename}.mp3"
 
 # --- cleanup ---
 rm -f "${filename}.wav" "${TMP_UTF8}"

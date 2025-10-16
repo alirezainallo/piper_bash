@@ -1,0 +1,11 @@
+share/
+lib/
+include/
+bin/
+*.mp3
+*.wav
+pyvenv.cfg
+lib64
+*.onnx
+*.json
+COPYING

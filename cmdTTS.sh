@@ -2,7 +2,10 @@
 set -euo pipefail
 
 # --- config ---
-MODEL_PATH="./en_US-lessac-medium.onnx"
+#MODEL_PATH="./en_US-lessac-medium.onnx"
+MODEL_PATH="./en_US-joe-medium.onnx"
+#MODEL_PATH="./en_US-amy-medium.onnx"
+
 INPUT_TEXT="text.txt"
 
 # ask for output name

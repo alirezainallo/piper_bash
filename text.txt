@@ -1,10 +1,10 @@
-Pop quiz: 
-What’s the difference between your brain and your body? 
-The brain thinks… but your body acts. 
-Well, in embedded systems, the CPU is the brain… and peripherals? They’re the 
-arms, legs, eyes, and ears. 
-Without peripherals, your microcontroller would just sit there — thinking about 
-life, doing nothing. 
-And today, I’m going to show you exactly what peripherals are, why they matter, 
-and how they secretly run everything from your car to your coffee machine. 
-Trust me, by the end, you’ll never look at a blinking LED the same way again. 
+So the next time someone brags about their Arduino project, you can 
+grin and ask: 
+‘Cool… but what peripherals did you use?’ 
+And if they say, ‘None.’ You can laugh and reply… 
+‘So basically… your microcontroller just sat there meditating!’ 
+If this video helped you finally get what peripherals are, smash that 
+Like button and subscribe — because we’ve got a ton more embedded 
+adventures coming up. 
+Thanks for watching… and remember: in embedded systems, the 
+peripherals are where the magic actually happens.

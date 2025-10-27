@@ -1,14 +1,15 @@
 from flask import Flask, request, render_template_string, send_file, flash, redirect, url_for
 import requests
 from io import BytesIO
+from pydub import AudioSegment
 
 app = Flask(__name__)
-app.secret_key = "replace-with-a-secret-key"
+app.secret_key = "replace-this-secret"
 
 # === Piper Server URL ===
-PIPER_URL = "http://188.245.184.197:8082"   # no endpoint, direct POST
+PIPER_URL = "http://188.245.184.197:8082"   # your running TTS server
 
-# === HTML Page ===
+# === HTML Template ===
 HTML_PAGE = """
 <!doctype html>
 <html lang="en">
@@ -27,6 +28,7 @@ HTML_PAGE = """
     button:hover {background:#1e4ed8;}
     h2 {margin-top:0;color:#111;}
     .error {color:#c00;margin-top:12px;}
+    .btn-group {display:flex;gap:10px;margin-top:10px;}
   </style>
 </head>
 <body>
@@ -35,7 +37,11 @@ HTML_PAGE = """
     <form method="post" action="/speak">
       <label for="text">Enter text:</label><br>
       <textarea id="text" name="text" placeholder="Type your text here..." required></textarea><br>
-      <button type="submit">Generate & Download</button>
+
+      <div class="btn-group">
+        <button type="submit" name="format" value="wav">Generate WAV</button>
+        <button type="submit" name="format" value="mp3">Generate MP3</button>
+      </div>
     </form>
 
     {% with messages = get_flashed_messages() %}
@@ -59,6 +65,8 @@ def index():
 @app.route("/speak", methods=["POST"])
 def speak():
     text = request.form.get("text", "").strip()
+    fmt = request.form.get("format", "wav")
+
     if not text:
         flash("Please enter some text.")
         return redirect(url_for("index"))
@@ -79,15 +87,40 @@ def speak():
         flash(f"Piper server returned status code {response.status_code}")
         return redirect(url_for("index"))
 
-    # Return the audio file as download
-    buf = BytesIO(response.content)
-    buf.seek(0)
-    return send_file(
-        buf,
-        as_attachment=True,
-        download_name="piper_output.wav",
-        mimetype="audio/wav"
-    )
+    audio_data = BytesIO(response.content)
+    audio_data.seek(0)
+
+    # If WAV requested, return directly
+    if fmt == "wav":
+        return send_file(
+            audio_data,
+            as_attachment=True,
+            download_name="piper_output.wav",
+            mimetype="audio/wav"
+        )
+
+    # If MP3 requested, convert on the fly
+    elif fmt == "mp3":
+        try:
+            # Convert WAV → MP3 using pydub
+            sound = AudioSegment.from_file(audio_data, format="wav")
+            mp3_io = BytesIO()
+            sound.export(mp3_io, format="mp3", bitrate="192k")
+            mp3_io.seek(0)
+            return send_file(
+                mp3_io,
+                as_attachment=True,
+                download_name="piper_output.mp3",
+                mimetype="audio/mpeg"
+            )
+        except Exception as e:
+            flash(f"Error converting to MP3: {e}")
+            return redirect(url_for("index"))
+
+    else:
+        flash("Invalid format selected.")
+        return redirect(url_for("index"))
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
